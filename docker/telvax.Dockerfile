@@ -14,7 +14,9 @@ RUN tvpm install
 RUN tvpm run main --model-path /out/models/sales_predictor.tvxmodel
 RUN telvax build --serve src/service.tvx -o /out/service
 
-FROM gcr.io/distroless/cc-debian12:nonroot
+FROM gcr.io/distroless/base-nossl-debian12:nonroot
+# Without OpenSSL, which the binary does not use (the libssl3 of cc-debian12 keeps CVEs that scanners flag).
+COPY --from=builder /lib/*-linux-gnu/libgcc_s.so.1 /usr/lib/
 COPY --from=builder /out/service /service
 COPY --from=builder /out/models /models
 ENV PORT=8000 MODEL_PATH=/models/sales_predictor.tvxmodel
